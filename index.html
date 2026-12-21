@@ -13,7 +13,7 @@
 
     <link
         rel="stylesheet"
-        href="Css/style.css?v=20261221-4"
+        href="Css/style.css?v=20261221-5"
     >
 
     <link
@@ -200,20 +200,29 @@
         </button>
 
     </main>
- <script src="JS/main.js?v=20261221-4"></script>
+ <script src="JS/main.js?v=20261221-5"></script>
  <script>
     const memoryButton = document.getElementById("memoryButton");
 
     let timer = null;
     let opened = false;
     let pressTimer = null;
+    let scrollState = null;
     const holdTime = 20000;
 
     function startHold(event) {
         event.preventDefault();
+
         if (opened || timer) {
             return;
         }
+
+        const scroller = document.querySelector("main");
+
+        scrollState = {
+            windowY: window.scrollY,
+            mainY: scroller ? scroller.scrollTop : 0
+        };
 
         memoryButton.setAttribute("aria-pressed", "true");
 
@@ -240,14 +249,36 @@
 
         memoryButton.setAttribute("aria-pressed", "false");
         memoryButton.classList.remove("is-pressing");
+
+        restoreScroll();
+    }
+
+    function restoreScroll() {
+        if (!scrollState) {
+            return;
+        }
+
+        const scroller = document.querySelector("main");
+
+        window.scrollTo({ top: scrollState.windowY, behavior: "instant" });
+
+        if (scroller) {
+            scroller.scrollTop = scrollState.mainY;
+        }
+
+        scrollState = null;
     }
 
     memoryButton.addEventListener("pointerdown", startHold);
     memoryButton.addEventListener("pointerup", cancelHold);
     memoryButton.addEventListener("pointercancel", cancelHold);
     memoryButton.addEventListener("pointerleave", cancelHold);
+    memoryButton.addEventListener("mousedown", event => {
+        event.preventDefault();
+    });
     memoryButton.addEventListener("click", event => {
         event.preventDefault();
+        restoreScroll();
     });
     document.addEventListener("pointerup", cancelHold);
     document.addEventListener("pointercancel", cancelHold);
