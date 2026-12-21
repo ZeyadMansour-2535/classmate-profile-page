@@ -13,7 +13,7 @@
 
     <link
         rel="stylesheet"
-        href="Css/style.css?v=20260904-2"
+        href="Css/style.css?v=20261221-3"
     >
 
     <link
@@ -189,6 +189,13 @@
         <!-- زر الذكريات -->
         <!-- نفس فكرة زر Add to Contact -->
 
+        <p
+            id="memoryHint"
+            class="memory-hint"
+            role="status"
+            aria-live="polite"
+        >اضغط مطوّلًا ٢٠ ثانية لفتح الذكريات ❤️</p>
+
         <button
             type="button"
             id="memoryButton"
@@ -200,12 +207,14 @@
         </button>
 
     </main>
- <script src="JS/main.js?v=20261221-2"></script>
+ <script src="JS/main.js?v=20261221-3"></script>
  <script>
     const memoryButton = document.getElementById("memoryButton");
 
     let timer = null;
-    const holdTime = 10000;
+    let opened = false;
+    let hintTimer = null;
+    const holdTime = 20000;
 
     function startHold(event) {
         event.preventDefault();
@@ -217,6 +226,7 @@
         memoryButton.classList.add("is-pressing");
 
         timer = setTimeout(() => {
+            opened = true;
             window.location.href = "memories.html";
         }, holdTime);
     }
@@ -231,12 +241,34 @@
         memoryButton.classList.remove("is-pressing");
     }
 
+    function showHint() {
+        const hint = document.getElementById("memoryHint");
+
+        if (!hint) {
+            return;
+        }
+
+        hint.classList.add("is-visible");
+
+        if (hintTimer) {
+            clearTimeout(hintTimer);
+        }
+
+        hintTimer = setTimeout(() => {
+            hint.classList.remove("is-visible");
+        }, 3000);
+    }
+
     memoryButton.addEventListener("pointerdown", startHold);
     memoryButton.addEventListener("pointerup", cancelHold);
     memoryButton.addEventListener("pointercancel", cancelHold);
     memoryButton.addEventListener("pointerleave", cancelHold);
     memoryButton.addEventListener("click", () => {
-        window.location.href = "memories.html";
+        if (opened) {
+            return;
+        }
+
+        showHint();
     });
     document.addEventListener("pointerup", cancelHold);
     document.addEventListener("pointercancel", cancelHold);
