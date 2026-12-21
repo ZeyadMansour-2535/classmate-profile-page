@@ -13,7 +13,7 @@
 
     <link
         rel="stylesheet"
-        href="Css/style.css?v=20261221-3"
+        href="Css/style.css?v=20261221-4"
     >
 
     <link
@@ -189,13 +189,6 @@
         <!-- زر الذكريات -->
         <!-- نفس فكرة زر Add to Contact -->
 
-        <p
-            id="memoryHint"
-            class="memory-hint"
-            role="status"
-            aria-live="polite"
-        >اضغط مطوّلًا ٢٠ ثانية لفتح الذكريات ❤️</p>
-
         <button
             type="button"
             id="memoryButton"
@@ -207,23 +200,26 @@
         </button>
 
     </main>
- <script src="JS/main.js?v=20261221-3"></script>
+ <script src="JS/main.js?v=20261221-4"></script>
  <script>
     const memoryButton = document.getElementById("memoryButton");
 
     let timer = null;
     let opened = false;
-    let hintTimer = null;
+    let pressTimer = null;
     const holdTime = 20000;
 
     function startHold(event) {
         event.preventDefault();
-        if (timer) {
+        if (opened || timer) {
             return;
         }
 
         memoryButton.setAttribute("aria-pressed", "true");
-        memoryButton.classList.add("is-pressing");
+
+        pressTimer = setTimeout(() => {
+            memoryButton.classList.add("is-pressing");
+        }, 300);
 
         timer = setTimeout(() => {
             opened = true;
@@ -237,38 +233,21 @@
             timer = null;
         }
 
+        if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+        }
+
         memoryButton.setAttribute("aria-pressed", "false");
         memoryButton.classList.remove("is-pressing");
-    }
-
-    function showHint() {
-        const hint = document.getElementById("memoryHint");
-
-        if (!hint) {
-            return;
-        }
-
-        hint.classList.add("is-visible");
-
-        if (hintTimer) {
-            clearTimeout(hintTimer);
-        }
-
-        hintTimer = setTimeout(() => {
-            hint.classList.remove("is-visible");
-        }, 3000);
     }
 
     memoryButton.addEventListener("pointerdown", startHold);
     memoryButton.addEventListener("pointerup", cancelHold);
     memoryButton.addEventListener("pointercancel", cancelHold);
     memoryButton.addEventListener("pointerleave", cancelHold);
-    memoryButton.addEventListener("click", () => {
-        if (opened) {
-            return;
-        }
-
-        showHint();
+    memoryButton.addEventListener("click", event => {
+        event.preventDefault();
     });
     document.addEventListener("pointerup", cancelHold);
     document.addEventListener("pointercancel", cancelHold);

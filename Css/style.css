@@ -924,35 +924,3 @@ body {
     background: #fbe8ef;
     box-shadow: 0 4px 12px rgba(217, 79, 125, 0.2);
 }
-
-/* ================================= */
-/* تنبيه الضغط المطوّل */
-/* ================================= */
-
-.memory-hint {
-    position: fixed;
-    left: max(16px, env(safe-area-inset-left));
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px);
-    max-width: 220px;
-    margin: 0;
-    padding: 10px 14px;
-    border-radius: 14px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: 0 10px 24px rgba(54, 41, 70, 0.12);
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
-    text-align: center;
-    z-index: 21;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    pointer-events: none;
-}
-
-.memory-hint.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
